@@ -5,6 +5,9 @@
 root=${0:A:h:h}
 failed=0
 
+# Bold needs a capable terminal, and CI sets none
+export TERM=xterm
+
 check() {
   if eval "$2"; then
     print "PASS $1"
