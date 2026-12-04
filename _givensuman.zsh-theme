@@ -7,14 +7,14 @@
 setopt prompt_subst
 
 # Load required modules
-autoload -Uz vcs_info
+autoload -Uz vcs_info add-zsh-hook
 
 # Set vcs_info parameters
 zstyle ':vcs_info:*' enable hg bzr git
 zstyle ':vcs_info:*:*' unstagedstr '!'
 zstyle ':vcs_info:*:*' stagedstr '+'
-zstyle ':vcs_info:*:*' formats "$FX[bold]%r$FX[no-bold]/%S" "%b" "%%u%c"
-zstyle ':vcs_info:*:*' actionformats "$FX[bold]%r$FX[no-bold]/%S" "%s:%b" "%u%c (%a)"
+zstyle ':vcs_info:*:*' formats "%%B%r%%b/%S" "%b" "%%u%c"
+zstyle ':vcs_info:*:*' actionformats "%%B%r%%b/%S" "%s:%b" "%u%c (%a)"
 zstyle ':vcs_info:*:*' nvcsformats "%~" "" ""
 
 # Display information about the current working directory
@@ -55,17 +55,21 @@ venv_information() {
 }
 
 # Get the initial timestamp for cmd_exec_time
-preexec() {
+_givensuman_preexec() {
     cmd_timestamp=`date +%s`
 }
 
 # Output additional information about paths, repos and exec time
-precmd() {
+_givensuman_precmd() {
     setopt localoptions nopromptsubst
     vcs_info # Get version control info before we start outputting stuff
     print -P "\n$(dir_information)$(repo_information)$(venv_information)$(cmd_exec_time)"
     unset cmd_timestamp # Reset cmd exec time
 }
+
+# Add hooks, so that other precmd and preexec functions keep working
+add-zsh-hook preexec _givensuman_preexec
+add-zsh-hook precmd _givensuman_precmd
 
 # Define prompts
 ICON=${ZSH_THEME_PROMPT_ICON:-"󰄛"}
